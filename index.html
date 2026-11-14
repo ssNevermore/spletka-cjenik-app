@@ -8,92 +8,203 @@
   <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
   <title>Spletka cjenik</title>
   <style>
-    :root { --bg:#f1f1f1; --card:#fff; --txt:#303030; --sub:#616161; --line:#e3e3e3; --ok:#29845a; --warn:#b28400; --bad:#c70a24; --acc:#303030; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    :root { --bg:#f4f1ec; --card:#fff; --txt:#2b2622; --sub:#6f665e; --line:#e8e2da; --brand:#8a4b5e; --brand-soft:#f6e9ed; --ok:#1f7a4d; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    header { background:linear-gradient(135deg,#3a2a30,#5a3442); color:#fff; padding:22px 24px 0; }
+    header .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; opacity:.75; font-weight:600; }
+    header h1 { margin:6px 0 2px; font-size:24px; }
+    header p { margin:0; opacity:.8; }
+    nav { display:flex; gap:4px; margin-top:18px; }
+    nav button { background:transparent; color:#fff; opacity:.75; border:0; border-radius:10px 10px 0 0; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; box-shadow:none; }
+    nav button.active { background:var(--bg); color:var(--txt); opacity:1; }
     main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
-    h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 12px; }
+    h2 { font-size:18px; margin:0 0 4px; } h3 { font-size:14px; margin:0 0 8px; }
     .sub { color:var(--sub); }
-    .card { background:var(--card); border-radius:12px; box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04); padding:16px; margin-top:16px; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-    .stat { background:var(--card); border-radius:12px; padding:14px 16px; box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04); }
-    .stat b { display:block; font-size:22px; margin-top:4px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    button, .btn { appearance:none; border:0; border-radius:8px; padding:7px 12px; font:inherit; font-weight:550; cursor:pointer; background:#fff; color:var(--txt); box-shadow:inset 0 0 0 1px #c9c9c9, 0 1px 0 rgba(0,0,0,.05); text-decoration:none; display:inline-block; }
-    button.primary { background:var(--acc); color:#fff; box-shadow:none; }
-    button:disabled { opacity:.45; cursor:default; }
-    input[type=text], input[type=search], input[type=date], select { font:inherit; padding:6px 8px; border:1px solid #c9c9c9; border-radius:8px; background:#fff; }
-    input.cijena { width:90px; text-align:right; }
-    input.dirty { border-color:#005bd3; background:#f2f7fe; }
-    table { width:100%; border-collapse:collapse; }
-    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
-    th { font-size:12px; color:var(--sub); font-weight:600; }
-    td.num { text-align:right; white-space:nowrap; }
-    .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:550; }
-    .b-ok { background:#cdfee1; color:#0c5132; } .b-warn { background:#fff1c2; color:#5e4200; } .b-bad { background:#fee9e8; color:#8e0b21; } .b-info { background:#eaf4ff; color:#00527c; }
-    .banner { border-radius:12px; padding:12px 16px; margin-top:16px; }
-    .banner.warn { background:#fff5d6; border:1px solid #ffd77a; } .banner.ok { background:#e6f8ee; border:1px solid #a4e8c3; } .banner.err { background:#fee9e8; border:1px solid #fdb8b4; }
-    .pager { justify-content:space-between; margin-top:12px; }
-    a { color:#005bd3; }
     .muted { color:var(--sub); font-size:12px; }
-    #loading { padding:40px; text-align:center; color:var(--sub); }
+    .card { background:var(--card); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.03); padding:20px; margin-top:16px; }
+    .box { background:#faf8f5; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:12px; }
+    .box label { font-size:12px; font-weight:600; color:var(--sub); display:block; margin-bottom:6px; }
+    .url { width:100%; font:13px ui-monospace,Menlo,Consolas,monospace; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--txt); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .between { justify-content:space-between; }
+    .kv { display:flex; gap:36px; flex-wrap:wrap; margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+    .kv div span { display:block; font-size:12px; color:var(--sub); }
+    .kv div b { font-size:18px; }
+    button, .btn { appearance:none; border:0; border-radius:10px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; background:#fff; color:var(--txt); box-shadow:inset 0 0 0 1px #d8d0c6; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    button.primary, .btn.primary { background:var(--brand); color:#fff; box-shadow:none; }
+    button:disabled, .btn[aria-disabled=true] { opacity:.45; cursor:default; pointer-events:none; }
+    input[type=text], input[type=search], input[type=date], input[type=password], select { font:inherit; padding:7px 9px; border:1px solid #d8d0c6; border-radius:8px; background:#fff; }
+    input.cijena { width:90px; text-align:right; }
+    input.dirty { border-color:var(--brand); background:var(--brand-soft); }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+    thead th { font-size:12px; color:var(--sub); font-weight:600; background:#faf8f5; }
+    td.num { text-align:right; white-space:nowrap; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    .badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+    .b-ok { background:#dcf5e7; color:#14603b; } .b-warn { background:#fff0c7; color:#6b4b00; } .b-bad { background:#fde4e4; color:#8e1a1a; } .b-info { background:#e6effa; color:#1d4f86; } .b-off { background:#ece8e3; color:#5a524b; }
+    .banner { border-radius:12px; padding:12px 16px; margin-top:16px; display:flex; gap:10px; align-items:flex-start; }
+    .banner.warn { background:#fff6db; border:1px solid #f3dd96; } .banner.ok { background:#e5f6ec; border:1px solid #b5e3c8; } .banner.err { background:#fde8e8; border:1px solid #f4bcbc; } .banner.info { background:#f2efea; border:1px solid var(--line); }
+    details { border:1px solid var(--line); border-radius:12px; margin-top:12px; padding:0 14px; }
+    details summary { cursor:pointer; padding:12px 0; font-weight:600; }
+    details[open] summary { border-bottom:1px solid var(--line); margin-bottom:6px; }
+    .big { font-size:22px; font-weight:700; }
+    a { color:#7a3550; }
+    #loading { padding:60px; text-align:center; color:var(--sub); }
+    [hidden] { display:none !important; }
+    .stepper li { margin-bottom:6px; }
   </style>
 </head>
 <body>
-<main>
-  <h1>Spletka cjenik</h1>
-  <div class="sub">Sidrene cijene i dnevni cjenik (NN 101/2026)</div>
+<header>
+  <div class="eyebrow">Spletka Handmade</div>
+  <h1 id="h-naslov">Cjenik i sidrene cijene</h1>
+  <p id="h-podnaslov">Dnevni CSV cjenik i dodatne cijene prema NN 101/2026.</p>
+  <nav>
+    <button data-tab="cjenik" class="active">Javni cjenik</button>
+    <button data-tab="sidrene">Sidrene cijene</button>
+    <button data-tab="uredi">Uredi cijene</button>
+    <button data-tab="postavke">Postavke</button>
+  </nav>
+</header>
 
+<main>
   <div id="loading">Učitavam proizvode…</div>
   <div id="app" hidden>
-    <div class="stats" style="margin-top:16px">
-      <div class="stat"><span class="sub">Aktivnih varijanti</span><b id="s-ukupno">–</b></div>
-      <div class="stat"><span class="sub">Pokrivenost</span><b id="s-pokrivenost">–</b></div>
-      <div class="stat"><span class="sub">Bez sidrene cijene</span><b id="s-bez">–</b></div>
-      <div class="stat"><span class="sub">Zadnja objava</span><b id="s-objava" style="font-size:15px">–</b></div>
-    </div>
 
-    <div id="banner"></div>
+    <!-- ===== JAVNI CJENIK ===== -->
+    <section data-panel="cjenik">
+      <div class="card">
+        <div class="row between">
+          <div><h2>Javni cjenik</h2><div class="sub" id="shop-ime"></div></div>
+          <span id="status-badge" class="badge b-off">Status</span>
+        </div>
+        <p class="sub" style="margin:12px 0 0">Javna stranica ima uvijek istu poveznicu. CSV se objavljuje svako jutro kao nova datoteka, a stari cjenici ostaju dostupni 31 dan.</p>
 
-    <div class="card">
-      <h2>Javni cjenik</h2>
-      <div class="row">
-        <a class="btn" id="l-stranica" target="_blank">Otvori javnu stranicu</a>
-        <a class="btn" id="l-csv" target="_blank">Preuzmi zadnji objavljeni CSV</a>
-        <button id="b-testcsv">Preuzmi testni CSV (sada)</button>
-        <span class="muted" id="arhiva-info"></span>
-      </div>
-      <p class="muted" style="margin:10px 0 0">Cjenik se objavljuje automatski svako jutro prije 8:00. Ručno pokretanje: GitHub → spletka-cjenik → Actions → Dnevni cjenik.</p>
-    </div>
+        <div class="box">
+          <label>Javna stranica i arhiva (ovaj link stavi u footer)</label>
+          <input class="url" id="u-stranica" readonly>
+          <div class="row" style="margin-top:8px">
+            <button data-copy="u-stranica">Kopiraj poveznicu</button>
+            <a class="btn primary" id="l-stranica" target="_blank">Otvori javni cjenik ↗</a>
+          </div>
+        </div>
 
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0">Sidrene cijene</h2>
-        <div class="row">
-          <button id="b-izvoz">Izvezi CSV</button>
-          <label class="btn">Uvezi CSV<input type="file" id="f-uvoz" accept=".csv,text/csv" hidden></label>
-          <button class="primary" id="b-spremi" disabled>Spremi promjene</button>
+        <div class="box">
+          <label>Aktualni CSV</label>
+          <input class="url" id="u-csv" readonly>
+          <div class="row" style="margin-top:8px">
+            <button data-copy="u-csv">Kopiraj poveznicu</button>
+            <a class="btn primary" id="l-csv" target="_blank">Preuzmi CSV ↗</a>
+            <button id="b-testcsv">Testni CSV (stanje sada)</button>
+          </div>
+        </div>
+
+        <div class="kv">
+          <div><span>Posljednja objava</span><b id="k-objava">–</b></div>
+          <div><span>Broj stavki</span><b id="k-stavke">–</b></div>
+          <div><span>U arhivi (31 dan)</span><b id="k-arhiva">–</b></div>
+          <div><span>Automatsko ažuriranje</span><b id="k-auto">–</b></div>
+          <div><span>Zadnje pokretanje</span><b id="k-run">–</b></div>
+        </div>
+
+        <div class="row" style="margin-top:16px">
+          <button class="primary" id="b-osvjezi">Osvježi sada</button>
+          <button id="b-pauza">Pauziraj automatsko ažuriranje</button>
+          <span class="muted" id="gh-poruka"></span>
         </div>
       </div>
-      <div class="row" style="margin:12px 0">
-        <input type="search" id="q" placeholder="Traži po nazivu ili šifri" style="flex:1;min-width:200px">
-        <select id="filter">
-          <option value="sve">Sve varijante</option>
-          <option value="bez">Bez sidrene cijene</option>
-          <option value="razlicite">Sidrena ≠ današnja cijena</option>
-          <option value="akcija">Na sniženju</option>
-          <option value="nove">Novi proizvodi (datum nakon 10.9.)</option>
-        </select>
+    </section>
+
+    <!-- ===== SIDRENE CIJENE (pregled + upozorenja) ===== -->
+    <section data-panel="sidrene" hidden>
+      <div class="card">
+        <h2>Sidrene cijene</h2>
+        <p class="sub" style="margin:4px 0 0">Pregled popunjenosti i svega što treba dopuniti prije objave.</p>
+        <div class="kv">
+          <div><span>Referentni datum</span><b>10.09.2026.</b></div>
+          <div><span>Status sidrenih cijena</span><b id="p-popunjeno">–</b>
+            <div class="muted" id="p-detalji"></div></div>
+          <div><span>Novi proizvodi (nakon 10.9.)</span><b id="p-nove">–</b></div>
+          <div><span>Na sniženju</span><b id="p-akcija">–</b></div>
+        </div>
+        <p class="muted" style="margin-top:12px">Popunjene vrijednosti ne dokazuju da je to bila stvarna cijena na referentni datum. Provjeri ih prema svojim zapisima.</p>
+
+        <div id="p-banner"></div>
+        <details id="p-upozorenja" open>
+          <summary id="p-sum">Prikaži upozorenja</summary>
+          <p class="muted">Upozorenja ne blokiraju objavu. Klik na proizvod otvara varijantu u Shopifyju.</p>
+          <table>
+            <thead><tr><th>Proizvod / varijanta</th><th>Šifra</th><th>Što treba dopuniti</th></tr></thead>
+            <tbody id="p-tbody"></tbody>
+          </table>
+          <div class="row between" style="margin:10px 0">
+            <span class="muted" id="p-pager"></span>
+            <div class="row"><button id="p-prev">‹</button><button id="p-next">›</button></div>
+          </div>
+        </details>
+        <div class="row" style="margin-top:14px">
+          <label><input type="checkbox" id="chk-barkod"> Upozoravaj i na nedostajući barkod</label>
+        </div>
+        <p class="muted">Pojedinačne cijene uređuješ u kartici <a href="#" data-goto="uredi">Uredi cijene</a>, a za više odjednom koristi CSV izvoz i uvoz.</p>
       </div>
-      <table>
-        <thead><tr><th>Proizvod</th><th>Šifra</th><th class="num">Današnja</th><th>Sidrena (€)</th><th>Datum</th><th>Status</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-      <div class="row pager">
-        <span class="muted" id="pager-info"></span>
-        <div class="row"><button id="prev">‹ Prethodna</button><button id="next">Sljedeća ›</button></div>
+    </section>
+
+    <!-- ===== UREDI ===== -->
+    <section data-panel="uredi" hidden>
+      <div class="card">
+        <div class="row between">
+          <h2>Uredi sidrene cijene</h2>
+          <div class="row">
+            <button id="b-izvoz">Izvezi CSV</button>
+            <label class="btn">Uvezi CSV<input type="file" id="f-uvoz" accept=".csv,text/csv" hidden></label>
+            <button class="primary" id="b-spremi" disabled>Spremi promjene</button>
+          </div>
+        </div>
+        <div class="row" style="margin:14px 0">
+          <input type="search" id="q" placeholder="Traži po nazivu ili šifri" style="flex:1;min-width:200px">
+          <select id="filter">
+            <option value="sve">Sve varijante</option>
+            <option value="bez">Bez sidrene cijene</option>
+            <option value="razlicite">Sidrena ≠ današnja cijena</option>
+            <option value="akcija">Na sniženju</option>
+            <option value="nove">Novi proizvodi (datum nakon 10.9.)</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Proizvod</th><th>Šifra</th><th class="num">Današnja</th><th>Sidrena (€)</th><th>Datum</th><th>Status</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="row between" style="margin-top:12px">
+          <span class="muted" id="pager-info"></span>
+          <div class="row"><button id="prev">‹ Prethodna</button><button id="next">Sljedeća ›</button></div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ===== POSTAVKE ===== -->
+    <section data-panel="postavke" hidden>
+      <div class="card">
+        <h2>Povezivanje s GitHubom</h2>
+        <p class="sub">Potrebno samo za gumbe <b>Osvježi sada</b> i <b>Pauziraj</b>. Dnevna objava radi i bez ovoga.</p>
+        <div class="box">
+          <label>Repozitorij</label>
+          <input type="text" id="s-repo" placeholder="ssNevermore/spletka-cjenik" style="width:100%">
+        </div>
+        <div class="box">
+          <label>GitHub ključ (fine-grained token, samo Actions: Read and write)</label>
+          <input type="password" id="s-token" placeholder="github_pat_…" style="width:100%">
+          <p class="muted" id="s-token-info" style="margin:6px 0 0"></p>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="b-spremi-postavke">Spremi</button>
+          <button id="b-provjeri">Provjeri vezu</button>
+          <button id="b-obrisi-token">Ukloni ključ</button>
+        </div>
+        <p class="muted" style="margin-top:12px">Ključ se sprema u Shopify, u zaštićeni prostor koji može čitati samo ova aplikacija. Ne prikazuje se na webshopu.</p>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -101,22 +212,26 @@
 const API = 'shopify:admin/api/2026-10/graphql.json';
 const MARKA = 'Spletka Handmade';
 const REF = '2026-09-10';
+const WORKFLOW = 'cjenik.yml';
 const PO_STRANICI = 50;
-let V = [];               // sve varijante
-let izmjene = new Map();  // id -> {cijena, datum}
-let stranica = 0;
-let shopDomain = '';
-let upozorenjeObjava = '';
+
+let V = [], izmjene = new Map(), stranica = 0, pStranica = 0;
+let shopId = '', shopUrl = '', zadnjiFile = null, upozorenja = [];
+let gh = { repo: '', token: '' }, ghStanje = { state: null };
 
 const $ = (id) => document.getElementById(id);
 const toast = (m, err) => (window.shopify?.toast ? shopify.toast.show(m, { isError: !!err }) : alert(m));
 const euro = (n) => (n === null || n === undefined || n === '' ? '' : Number(n).toFixed(2).replace('.', ','));
 const hrDatum = (iso) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d}.${m}.${y}.`; };
+const hrVrijeme = (iso) => new Date(iso).toLocaleString('hr-HR', { timeZone: 'Europe/Zagreb', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const redovna = (v) => (Number(v.compareAtPrice) > Number(v.price) ? v.compareAtPrice : v.price);
 const naziv = (v) => (v.title && v.title !== 'Default Title' ? `${v.product.title} - ${v.title}` : v.product.title);
 const sifra = (v) => v.sku || `SPL-${v.legacyResourceId}`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const adminLink = (v) => `shopify://admin/products/${v.product.legacyResourceId}/variants/${v.legacyResourceId}`;
+const danasISO = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zagreb' }).format(new Date());
 
+// ---------- Shopify ----------
 async function gql(query, variables = {}) {
   for (let i = 1; i <= 5; i++) {
     const res = await fetch(API, { method: 'POST', body: JSON.stringify({ query, variables }) });
@@ -128,7 +243,7 @@ async function gql(query, variables = {}) {
   throw new Error('Previše zahtjeva, pokušaj ponovno.');
 }
 
-async function ucitaj() {
+async function ucitajVarijante() {
   const out = []; let after = null;
   do {
     const d = await gql(`query($after:String){ productVariants(first:250, after:$after, query:"product_status:active AND gift_card:false"){
@@ -144,24 +259,180 @@ async function ucitaj() {
   V = out;
 }
 
-async function ucitajObjave() {
-  const d = await gql(`{ shop{ myshopifyDomain primaryDomain{ url } }
-    files(first:50, sortKey:CREATED_AT, reverse:true, query:"filename:WEBSHOP_*"){ nodes{ createdAt ... on GenericFile{ url } } } }`);
-  shopDomain = d.shop.primaryDomain?.url || `https://${d.shop.myshopifyDomain}`;
-  $('l-stranica').href = `${shopDomain}/pages/cjenik`;
+async function ucitajShop() {
+  const d = await gql(`{ shop{ id name myshopifyDomain primaryDomain{ url }
+      ghRepo: metafield(namespace:"$app:cjenik", key:"github_repo"){ value }
+      ghToken: metafield(namespace:"$app:cjenik", key:"github_token"){ value } }
+    files(first:60, sortKey:CREATED_AT, reverse:true, query:"filename:WEBSHOP_*"){ nodes{ createdAt ... on GenericFile{ url } } } }`);
+  shopId = d.shop.id;
+  shopUrl = d.shop.primaryDomain?.url || `https://${d.shop.myshopifyDomain}`;
+  $('shop-ime').textContent = d.shop.name;
+  gh.repo = d.shop.ghRepo?.value || ''; gh.token = d.shop.ghToken?.value || '';
   const f = d.files.nodes.filter((x) => x.url && x.url.toUpperCase().includes('WEBSHOP_'));
-  if (f.length) {
-    $('l-csv').href = f[0].url;
-    $('s-objava').textContent = new Date(f[0].createdAt).toLocaleString('hr-HR', { dateStyle: 'medium', timeStyle: 'short' });
-    const granica = Date.now() - 31 * 864e5;
-    $('arhiva-info').textContent = `U arhivi: ${f.filter((x) => new Date(x.createdAt) >= granica).length} cjenika (31 dan)`;
-    const staro = Date.now() - new Date(f[0].createdAt).getTime() > 26 * 3600e3;
-    upozorenjeObjava = staro ? 'Zadnja objava je starija od 24 sata. Provjeri GitHub Actions.' : '';
-  } else {
-    $('l-csv').removeAttribute('href'); $('s-objava').textContent = 'Još nema';
-  }
+  zadnjiFile = f[0] || null;
+  const granica = Date.now() - 31 * 864e5;
+  $('k-arhiva').textContent = f.filter((x) => new Date(x.createdAt) >= granica).length;
 }
 
+// ---------- Javni cjenik ----------
+function renderCjenik() {
+  const stranicaUrl = `${shopUrl}/pages/cjenik`;
+  $('u-stranica').value = stranicaUrl; $('l-stranica').href = stranicaUrl;
+  if (zadnjiFile) {
+    $('u-csv').value = zadnjiFile.url; $('l-csv').href = zadnjiFile.url; $('l-csv').removeAttribute('aria-disabled');
+    $('k-objava').textContent = hrVrijeme(zadnjiFile.createdAt);
+  } else {
+    $('u-csv').value = 'Još nije objavljen'; $('l-csv').setAttribute('aria-disabled', 'true'); $('k-objava').textContent = 'Još nema';
+  }
+  $('k-stavke').textContent = V.length;
+
+  const b = $('status-badge');
+  const staro = zadnjiFile && Date.now() - new Date(zadnjiFile.createdAt).getTime() > 26 * 3600e3;
+  if (ghStanje.state && ghStanje.state !== 'active') { b.className = 'badge b-off'; b.textContent = 'Status: pauzirano'; }
+  else if (!zadnjiFile) { b.className = 'badge b-bad'; b.textContent = 'Status: nije objavljeno'; }
+  else if (staro) { b.className = 'badge b-warn'; b.textContent = 'Status: kasni'; }
+  else { b.className = 'badge b-ok'; b.textContent = 'Status: objavljeno'; }
+
+  const imaGh = gh.repo && gh.token;
+  $('k-auto').textContent = !imaGh ? 'Uključeno*' : ghStanje.state === 'active' ? 'Uključeno' : ghStanje.state ? 'Pauzirano' : '–';
+  $('b-osvjezi').disabled = !imaGh || (ghStanje.state && ghStanje.state !== 'active');
+  $('b-pauza').disabled = !imaGh || !ghStanje.state;
+  $('b-pauza').textContent = ghStanje.state && ghStanje.state !== 'active' ? 'Uključi automatsko ažuriranje' : 'Pauziraj automatsko ažuriranje';
+  if (!imaGh) $('gh-poruka').innerHTML = '*Za Osvježi i Pauziraj poveži GitHub u <a href="#" data-goto="postavke">Postavkama</a>.';
+}
+
+// ---------- GitHub ----------
+async function ghApi(path, opts = {}) {
+  const res = await fetch(`https://api.github.com/repos/${gh.repo}${path}`, {
+    ...opts,
+    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${gh.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.status === 204 ? null : res.json();
+}
+async function ucitajGh() {
+  if (!gh.repo || !gh.token) return;
+  try {
+    const w = await ghApi(`/actions/workflows/${WORKFLOW}`);
+    ghStanje.state = w.state;
+    const r = await ghApi(`/actions/workflows/${WORKFLOW}/runs?per_page=1`);
+    const run = r.workflow_runs[0];
+    if (run) {
+      const opis = run.status !== 'completed' ? '⏳ u tijeku' : run.conclusion === 'success' ? '✅ uspješno' : '❌ neuspješno';
+      $('k-run').innerHTML = `<a href="${run.html_url}" target="_blank">${opis}</a>`;
+      ghStanje.run = run;
+    }
+    $('gh-poruka').textContent = '';
+  } catch (e) { $('gh-poruka').textContent = 'GitHub veza ne radi: ' + e.message; ghStanje.state = null; }
+}
+
+$('b-osvjezi').onclick = async () => {
+  $('b-osvjezi').disabled = true; $('gh-poruka').textContent = 'Pokrećem objavu…';
+  try {
+    await ghApi(`/actions/workflows/${WORKFLOW}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { nacin: 'objavi' } }) });
+    toast('Objava pokrenuta. Traje oko minutu.');
+    const start = Date.now();
+    const poll = setInterval(async () => {
+      await ucitajGh();
+      const run = ghStanje.run;
+      if (run && run.status === 'completed' && new Date(run.created_at).getTime() > start - 60e3) {
+        clearInterval(poll);
+        await ucitajShop(); renderCjenik();
+        toast(run.conclusion === 'success' ? 'Cjenik je objavljen.' : 'Objava nije uspjela, otvori zadnje pokretanje.', run.conclusion !== 'success');
+      } else $('gh-poruka').textContent = 'Objava u tijeku…';
+      if (Date.now() - start > 5 * 60e3) { clearInterval(poll); $('gh-poruka').textContent = 'Objava traje dulje nego inače, provjeri GitHub.'; }
+      renderCjenik();
+    }, 10000);
+  } catch (e) { toast('Ne mogu pokrenuti: ' + e.message, true); renderCjenik(); }
+};
+$('b-pauza').onclick = async () => {
+  const pauziraj = ghStanje.state === 'active';
+  if (pauziraj && !confirm('Pauzirati automatsko ažuriranje? Dok je pauzirano, cjenik se neće objavljivati svako jutro.')) return;
+  try {
+    await ghApi(`/actions/workflows/${WORKFLOW}/${pauziraj ? 'disable' : 'enable'}`, { method: 'PUT' });
+    await ucitajGh(); renderCjenik();
+    toast(pauziraj ? 'Automatsko ažuriranje pauzirano.' : 'Automatsko ažuriranje uključeno.');
+  } catch (e) { toast('Greška: ' + e.message, true); }
+};
+
+// ---------- Postavke ----------
+function renderPostavke() {
+  $('s-repo').value = gh.repo;
+  $('s-token').value = '';
+  $('s-token-info').textContent = gh.token ? `Ključ je spremljen (završava na …${gh.token.slice(-4)}). Upiši novi samo ako ga mijenjaš.` : 'Ključ nije spremljen.';
+}
+async function spremiPostavke(repo, token) {
+  const m = [{ ownerId: shopId, namespace: '$app:cjenik', key: 'github_repo', type: 'single_line_text_field', value: repo }];
+  if (token) m.push({ ownerId: shopId, namespace: '$app:cjenik', key: 'github_token', type: 'single_line_text_field', value: token });
+  const d = await gql(`mutation($m:[MetafieldsSetInput!]!){ metafieldsSet(metafields:$m){ userErrors{ message } } }`, { m });
+  if (d.metafieldsSet.userErrors.length) throw new Error(JSON.stringify(d.metafieldsSet.userErrors));
+}
+$('b-spremi-postavke').onclick = async () => {
+  const repo = $('s-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
+  const token = $('s-token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast('Repozitorij upiši kao korisnik/repo', true);
+  try { await spremiPostavke(repo, token); gh.repo = repo; if (token) gh.token = token; toast('Spremljeno'); renderPostavke(); await ucitajGh(); renderCjenik(); }
+  catch (e) { toast('Greška: ' + e.message, true); }
+};
+$('b-provjeri').onclick = async () => { await ucitajGh(); renderCjenik(); toast(ghStanje.state ? `Veza radi (workflow: ${ghStanje.state === 'active' ? 'uključen' : 'pauziran'})` : 'Veza ne radi, provjeri repo i ključ', !ghStanje.state); };
+$('b-obrisi-token').onclick = async () => {
+  if (!confirm('Ukloniti GitHub ključ iz aplikacije?')) return;
+  try {
+    const d = await gql(`mutation($m:[MetafieldIdentifierInput!]!){ metafieldsDelete(metafields:$m){ userErrors{ message } } }`, { m: [{ ownerId: shopId, namespace: '$app:cjenik', key: 'github_token' }] });
+    if (d.metafieldsDelete.userErrors.length) throw new Error(JSON.stringify(d.metafieldsDelete.userErrors));
+    gh.token = ''; ghStanje = { state: null }; renderPostavke(); renderCjenik(); toast('Ključ uklonjen');
+  } catch (e) { toast('Greška: ' + e.message, true); }
+};
+
+// ---------- Sidrene cijene: pregled i upozorenja ----------
+function vrijednost(v) { const iz = izmjene.get(v.id) || {}; return { cijena: iz.cijena ?? v.sidrena?.value ?? '', datum: iz.datum ?? v.datum?.value ?? '' }; }
+function izracunajUpozorenja() {
+  const barkod = $('chk-barkod').checked; const danas = danasISO(); const lista = [];
+  for (const v of V) {
+    const s = { cijena: v.sidrena?.value ?? '', datum: v.datum?.value ?? '' };
+    const p = [];
+    if (!s.cijena) p.push(['bad', 'Nedostaje sidrena cijena']);
+    else if (Number(s.cijena) <= 0) p.push(['bad', 'Sidrena cijena je 0']);
+    if (s.datum && s.datum > danas) p.push(['bad', 'Datum sidrene cijene je u budućnosti']);
+    if (s.datum && s.datum < REF && s.datum !== '2025-05-02') p.push(['warn', 'Datum je prije 10.9.2026.']);
+    if (!v.sku) p.push(['info', 'Nema SKU, koristi se automatska šifra']);
+    if (barkod && !v.barcode) p.push(['info', 'Nedostaje barkod']);
+    if (p.length) lista.push({ v, p });
+  }
+  upozorenja = lista;
+}
+function renderSidrene() {
+  izracunajUpozorenja();
+  const bez = V.filter((v) => !v.sidrena?.value).length;
+  const ispravak = upozorenja.filter((u) => u.p.some(([t, txt]) => t === 'bad' && txt !== 'Nedostaje sidrena cijena') || u.p.some(([t]) => t === 'warn')).length;
+  $('p-popunjeno').textContent = `Popunjeno: ${V.length - bez} / ${V.length}`;
+  $('p-detalji').textContent = `Nedostaje: ${bez} · Za ispravak: ${ispravak}`;
+  $('p-nove').textContent = V.filter((v) => v.datum?.value && v.datum.value > REF).length;
+  $('p-akcija').textContent = V.filter((v) => Number(v.compareAtPrice) > Number(v.price)).length;
+
+  $('p-banner').innerHTML = '';
+  if (bez) {
+    $('p-banner').innerHTML = `<div class="banner warn"><div><b>${bez} varijanti nema sidrenu cijenu.</b>
+      <div class="row" style="margin-top:8px"><button id="b-pop-novi">Popuni kao nove (današnja cijena i datum)</button>
+      <button id="b-pop-ref">Popuni s datumom 10.9.2026.</button></div></div></div>`;
+    $('b-pop-novi').onclick = () => popuniPrazne(true); $('b-pop-ref').onclick = () => popuniPrazne(false);
+  } else if (!upozorenja.length) $('p-banner').innerHTML = '<div class="banner ok">✓ Sve je popunjeno, nema upozorenja.</div>';
+
+  const brojP = upozorenja.reduce((a, u) => a + u.p.length, 0);
+  $('p-sum').textContent = `Prikaži upozorenja (${brojP})`;
+  $('p-upozorenja').hidden = !upozorenja.length;
+  const max = Math.max(0, Math.ceil(upozorenja.length / 25) - 1); pStranica = Math.min(pStranica, max);
+  $('p-tbody').innerHTML = upozorenja.slice(pStranica * 25, pStranica * 25 + 25).map(({ v, p }) => `<tr>
+      <td><a href="${adminLink(v)}" target="_top">${esc(naziv(v))} ↗</a></td><td class="muted">${esc(sifra(v))}</td>
+      <td>${p.map(([t, txt]) => `<span class="badge b-${t}">${esc(txt)}</span>`).join(' ')}</td></tr>`).join('');
+  $('p-pager').textContent = `${upozorenja.length ? pStranica * 25 + 1 : 0}–${Math.min(pStranica * 25 + 25, upozorenja.length)} od ${upozorenja.length} varijanti`;
+  $('p-prev').disabled = pStranica === 0; $('p-next').disabled = pStranica >= max;
+}
+$('p-prev').onclick = () => { pStranica--; renderSidrene(); };
+$('p-next').onclick = () => { pStranica++; renderSidrene(); };
+$('chk-barkod').onchange = () => { try { localStorage.setItem('cjenik_barkod', $('chk-barkod').checked ? '1' : ''); } catch {} pStranica = 0; renderSidrene(); };
+
+// ---------- Uredi ----------
 function status(v) {
   const s = vrijednost(v);
   if (!s.cijena) return '<span class="badge b-bad">Nedostaje</span>';
@@ -169,11 +440,6 @@ function status(v) {
   if (Number(s.cijena) !== Number(redovna(v))) return '<span class="badge b-warn">Različita</span>';
   return '<span class="badge b-ok">OK</span>';
 }
-function vrijednost(v) {
-  const iz = izmjene.get(v.id) || {};
-  return { cijena: iz.cijena ?? v.sidrena?.value ?? '', datum: iz.datum ?? v.datum?.value ?? '' };
-}
-
 function filtrirane() {
   const q = $('q').value.trim().toLowerCase(); const f = $('filter').value;
   return V.filter((v) => {
@@ -186,21 +452,17 @@ function filtrirane() {
     return true;
   });
 }
-
-function render() {
+function renderUredi() {
   const lista = filtrirane();
-  const maxStr = Math.max(0, Math.ceil(lista.length / PO_STRANICI) - 1);
-  stranica = Math.min(stranica, maxStr);
-  const dio = lista.slice(stranica * PO_STRANICI, (stranica + 1) * PO_STRANICI);
-  $('tbody').innerHTML = dio.map((v) => {
-    const s = vrijednost(v); const dirty = izmjene.has(v.id) ? ' dirty' : '';
-    const link = `shopify://admin/products/${v.product.legacyResourceId}/variants/${v.legacyResourceId}`;
+  const maxStr = Math.max(0, Math.ceil(lista.length / PO_STRANICI) - 1); stranica = Math.min(stranica, maxStr);
+  $('tbody').innerHTML = lista.slice(stranica * PO_STRANICI, (stranica + 1) * PO_STRANICI).map((v) => {
+    const s = vrijednost(v); const dirty = izmjene.has(v.id) ? 'dirty' : '';
     return `<tr data-id="${esc(v.id)}">
-      <td><a href="${link}" target="_top">${esc(naziv(v))}</a></td>
+      <td><a href="${adminLink(v)}" target="_top">${esc(naziv(v))}</a></td>
       <td class="muted">${esc(sifra(v))}</td>
       <td class="num">${euro(redovna(v))} €</td>
-      <td><input class="cijena${dirty}" data-k="cijena" value="${esc(euro(s.cijena))}" inputmode="decimal"></td>
-      <td><input type="date" class="${dirty.trim()}" data-k="datum" value="${esc(s.datum)}" title="Prazno = 10.9.2026."></td>
+      <td><input class="cijena ${dirty}" data-k="cijena" value="${esc(euro(s.cijena))}" inputmode="decimal"></td>
+      <td><input type="date" class="${dirty}" data-k="datum" value="${esc(s.datum)}" title="Prazno = 10.9.2026."></td>
       <td>${status(v)}</td></tr>`;
   }).join('') || '<tr><td colspan="6" class="muted">Nema rezultata.</td></tr>';
   $('pager-info').textContent = `${lista.length ? stranica * PO_STRANICI + 1 : 0}–${Math.min((stranica + 1) * PO_STRANICI, lista.length)} od ${lista.length}`;
@@ -208,55 +470,22 @@ function render() {
   $('b-spremi').disabled = izmjene.size === 0;
   $('b-spremi').textContent = izmjene.size ? `Spremi promjene (${izmjene.size})` : 'Spremi promjene';
 }
-
-function statistika() {
-  const bez = V.filter((v) => !v.sidrena?.value).length;
-  $('s-ukupno').textContent = V.length;
-  $('s-bez').textContent = bez;
-  $('s-pokrivenost').textContent = V.length ? `${Math.round(((V.length - bez) / V.length) * 1000) / 10} %` : '–';
-  $('banner').innerHTML = '';
-  if (upozorenjeObjava) dodajBanner('err', upozorenjeObjava);
-  if (bez) {
-    dodajBanner('warn', `<b>${bez} varijanti nema sidrenu cijenu.</b> Bez nje im se u cjeniku i na webu ne prikazuje dodatna cijena.
-      <div class="row" style="margin-top:8px">
-        <button id="b-pop-novi">Popuni kao nove (današnja cijena i datum)</button>
-        <button id="b-pop-ref">Popuni s datumom 10.9.2026.</button>
-        <button id="b-pokazi">Prikaži ih</button></div>`);
-    $('b-pop-novi').onclick = () => popuniPrazne(true);
-    $('b-pop-ref').onclick = () => popuniPrazne(false);
-    $('b-pokazi').onclick = () => { $('filter').value = 'bez'; stranica = 0; render(); };
-  } else dodajBanner('ok', 'Sve aktivne varijante imaju sidrenu cijenu.');
-}
-function dodajBanner(tip, html) { $('banner').insertAdjacentHTML('beforeend', `<div class="banner ${tip}">${html}</div>`); }
-
-// --- uređivanje ---
 $('tbody').addEventListener('change', (e) => {
   const inp = e.target; const tr = inp.closest('tr'); if (!tr || !inp.dataset.k) return;
-  const v = V.find((x) => x.id === tr.dataset.id);
-  const iz = izmjene.get(v.id) || {};
+  const v = V.find((x) => x.id === tr.dataset.id); const iz = izmjene.get(v.id) || {};
   if (inp.dataset.k === 'cijena') {
     const t = inp.value.trim();
     if (t === '') iz.cijena = '';
-    else {
-      const n = Number(t.replace(/\s|€/g, '').replace(',', '.'));
-      if (!isFinite(n) || n < 0) { toast('Neispravna cijena', true); inp.value = euro(vrijednost(v).cijena); return; }
-      iz.cijena = n.toFixed(2);
-    }
+    else { const n = Number(t.replace(/\s|€/g, '').replace(',', '.')); if (!isFinite(n) || n < 0) { toast('Neispravna cijena', true); inp.value = euro(vrijednost(v).cijena); return; } iz.cijena = n.toFixed(2); }
   } else iz.datum = inp.value;
-  izmjene.set(v.id, iz); render();
+  izmjene.set(v.id, iz); renderUredi();
 });
 
 async function spremi(lista) {
-  const m = []; const brisi = [];
+  const m = [], brisi = [];
   for (const [id, iz] of lista) {
-    if (iz.cijena !== undefined) {
-      if (iz.cijena === '') brisi.push({ ownerId: id, namespace: 'cjenik', key: 'sidrena_cijena' });
-      else m.push({ ownerId: id, namespace: 'cjenik', key: 'sidrena_cijena', type: 'number_decimal', value: String(iz.cijena) });
-    }
-    if (iz.datum !== undefined) {
-      if (iz.datum === '') brisi.push({ ownerId: id, namespace: 'cjenik', key: 'sidreni_datum' });
-      else m.push({ ownerId: id, namespace: 'cjenik', key: 'sidreni_datum', type: 'date', value: iz.datum });
-    }
+    if (iz.cijena !== undefined) { if (iz.cijena === '') brisi.push({ ownerId: id, namespace: 'cjenik', key: 'sidrena_cijena' }); else m.push({ ownerId: id, namespace: 'cjenik', key: 'sidrena_cijena', type: 'number_decimal', value: String(iz.cijena) }); }
+    if (iz.datum !== undefined) { if (iz.datum === '') brisi.push({ ownerId: id, namespace: 'cjenik', key: 'sidreni_datum' }); else m.push({ ownerId: id, namespace: 'cjenik', key: 'sidreni_datum', type: 'date', value: iz.datum }); }
   }
   for (let i = 0; i < m.length; i += 25) {
     const d = await gql(`mutation($m:[MetafieldsSetInput!]!){ metafieldsSet(metafields:$m){ userErrors{ field message } } }`, { m: m.slice(i, i + 25) });
@@ -266,7 +495,6 @@ async function spremi(lista) {
     const d = await gql(`mutation($m:[MetafieldIdentifierInput!]!){ metafieldsDelete(metafields:$m){ userErrors{ field message } } }`, { m: brisi.slice(i, i + 25) });
     if (d.metafieldsDelete.userErrors.length) throw new Error(JSON.stringify(d.metafieldsDelete.userErrors));
   }
-  // osvježi lokalno
   for (const [id, iz] of lista) {
     const v = V.find((x) => x.id === id);
     if (iz.cijena !== undefined) v.sidrena = iz.cijena === '' ? null : { value: iz.cijena };
@@ -274,29 +502,25 @@ async function spremi(lista) {
   }
   return m.length + brisi.length;
 }
-
 $('b-spremi').onclick = async () => {
   $('b-spremi').disabled = true;
-  try { const n = await spremi([...izmjene]); izmjene.clear(); toast(`Spremljeno (${n})`); }
-  catch (e) { toast('Greška pri spremanju: ' + e.message, true); }
-  statistika(); render();
+  try { const n = await spremi([...izmjene]); izmjene.clear(); toast(`Spremljeno (${n})`); } catch (e) { toast('Greška pri spremanju: ' + e.message, true); }
+  renderSve();
 };
-
 async function popuniPrazne(kaoNove) {
-  const danas = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zagreb' }).format(new Date());
-  const prazne = V.filter((v) => !v.sidrena?.value);
-  if (!confirm(`Upisati sidrenu cijenu za ${prazne.length} varijanti (trenutna redovna cijena${kaoNove ? ', datum ' + hrDatum(danas) : ', datum 10.9.2026.'})?`)) return;
+  const danas = danasISO(); const prazne = V.filter((v) => !v.sidrena?.value);
+  if (!confirm(`Upisati sidrenu cijenu za ${prazne.length} varijanti (trenutna redovna cijena, datum ${kaoNove ? hrDatum(danas) : '10.9.2026.'})?`)) return;
   const lista = prazne.map((v) => [v.id, kaoNove ? { cijena: Number(redovna(v)).toFixed(2), datum: danas } : { cijena: Number(redovna(v)).toFixed(2) }]);
   try { const n = await spremi(lista); toast(`Popunjeno (${n})`); } catch (e) { toast('Greška: ' + e.message, true); }
-  statistika(); render();
+  renderSve();
 }
 
-// --- CSV ---
+// ---------- CSV ----------
 const polje = (s) => { s = String(s ?? ''); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 function preuzmi(ime, sadrzaj) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + sadrzaj], { type: 'text/csv;charset=utf-8' }));
-  a.download = ime; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.download = ime; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 $('b-izvoz').onclick = () => {
   const zag = ['ID varijante', 'Naziv', 'Šifra', 'Trenutna redovna cijena (EUR)', 'Sidrena cijena (EUR)', 'Datum sidrene cijene (DD.MM.GGGG.)'];
@@ -314,7 +538,6 @@ $('b-testcsv').onclick = () => {
   });
   preuzmi('TEST_cjenik.csv', [zag.join(';'), ...r].join('\r\n') + '\r\n');
 };
-
 function parseCSV(t) {
   t = t.replace(/^﻿/, ''); const R = []; let red = [], p = '', q = false;
   for (let i = 0; i < t.length; i++) {
@@ -330,31 +553,59 @@ function parseCSV(t) {
 $('f-uvoz').onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   const redovi = parseCSV(await file.text()).slice(1);
-  const poId = new Map(V.map((v) => [String(v.legacyResourceId), v]));
-  let n = 0, greske = 0;
+  const poId = new Map(V.map((v) => [String(v.legacyResourceId), v])); let n = 0, greske = 0;
   for (const r of redovi) {
     const [id, , , , c, d] = r.map((x) => (x || '').trim()); const v = poId.get(id);
     if (!v) { greske++; continue; }
     const iz = izmjene.get(v.id) || {};
-    if (c) { const x = Number(c.replace(/\s|€/g, '').replace(',', '.')); if (!isFinite(x)) { greske++; continue; } if (Number(v.sidrena?.value) !== x) { iz.cijena = x.toFixed(2); } }
+    if (c) { const x = Number(c.replace(/\s|€/g, '').replace(',', '.')); if (!isFinite(x)) { greske++; continue; } if (Number(v.sidrena?.value) !== x) iz.cijena = x.toFixed(2); }
     if (d) { const m = d.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/); if (!m) { greske++; continue; } const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; if (v.datum?.value !== iso) iz.datum = iso; }
     if (Object.keys(iz).length) { izmjene.set(v.id, iz); n++; }
   }
   toast(`Učitano ${n} promjena${greske ? `, ${greske} redova preskočeno` : ''}. Pregledaj i klikni Spremi.`);
-  $('filter').value = 'sve'; render();
+  $('filter').value = 'sve'; renderUredi();
 };
 
-$('q').oninput = () => { stranica = 0; render(); };
-$('filter').onchange = () => { stranica = 0; render(); };
-$('prev').onclick = () => { stranica--; render(); };
-$('next').onclick = () => { stranica++; render(); };
+// ---------- Kopiranje, kartice ----------
+document.addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-copy]');
+  if (c) {
+    const inp = $(c.dataset.copy);
+    try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand('copy'); }
+    toast('Poveznica kopirana');
+  }
+  const g = e.target.closest('[data-goto]');
+  if (g) { e.preventDefault(); prikazi(g.dataset.goto); }
+});
+const naslovi = {
+  cjenik: ['Cjenik i sidrene cijene', 'Dnevni CSV cjenik i dodatne cijene prema NN 101/2026.'],
+  sidrene: ['Što treba dopuniti', 'Provjeri sidrene cijene i otvori proizvode izravno u Shopifyju.'],
+  uredi: ['Uredi sidrene cijene', 'Mijenjaj cijene i datume pojedinačno ili preko CSV-a.'],
+  postavke: ['Postavke', 'Povezivanje s GitHubom za ručnu objavu i pauziranje.'],
+};
+function prikazi(tab) {
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+  $('h-naslov').textContent = naslovi[tab][0]; $('h-podnaslov').textContent = naslovi[tab][1];
+  if (tab === 'sidrene') renderSidrene();
+}
+document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => prikazi(b.dataset.tab)));
+$('q').oninput = () => { stranica = 0; renderUredi(); };
+$('filter').onchange = () => { stranica = 0; renderUredi(); };
+$('prev').onclick = () => { stranica--; renderUredi(); };
+$('next').onclick = () => { stranica++; renderUredi(); };
 window.addEventListener('beforeunload', (e) => { if (izmjene.size) { e.preventDefault(); e.returnValue = ''; } });
 
+function renderSve() { renderCjenik(); renderSidrene(); renderUredi(); }
+
 (async () => {
+  try { $('chk-barkod').checked = localStorage.getItem('cjenik_barkod') === '1'; } catch {}
   try {
-    await Promise.all([ucitaj(), ucitajObjave()]);
+    await Promise.all([ucitajVarijante(), ucitajShop()]);
+    await ucitajGh();
     $('loading').hidden = true; $('app').hidden = false;
-    statistika(); render();
+    renderPostavke(); renderSve();
+    setInterval(async () => { await ucitajGh(); renderCjenik(); }, 60000);
   } catch (e) {
     $('loading').innerHTML = `<div class="banner err">Greška pri učitavanju: ${esc(e.message)}<br>Otvori aplikaciju iz Shopify admina (Apps → Spletka cjenik).</div>`;
   }
