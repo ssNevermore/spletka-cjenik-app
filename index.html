@@ -115,6 +115,17 @@
           <span class="muted" id="gh-poruka"></span>
         </div>
       </div>
+
+      <div class="card">
+        <div class="row between">
+          <div><h2>Arhiva cjenika</h2><div class="sub">Svi objavljeni cjenici. Zadnjih 31 dan je javno dostupno na stranici cjenika.</div></div>
+          <a class="btn" id="l-arhiva-javna" target="_blank">Javna arhiva ↗</a>
+        </div>
+        <table style="margin-top:12px">
+          <thead><tr><th>Objavljeno</th><th>Datoteka</th><th>Status</th><th></th></tr></thead>
+          <tbody id="a-tbody"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ===== SIDRENE CIJENE (pregled + upozorenja) ===== -->
@@ -145,7 +156,8 @@
           </div>
         </details>
         <div class="row" style="margin-top:14px">
-          <label><input type="checkbox" id="chk-barkod"> Upozoravaj i na nedostajući barkod</label>
+          <label><input type="checkbox" id="chk-sku"> Upozoravaj na nedostajući SKU</label>
+          <label><input type="checkbox" id="chk-barkod"> Upozoravaj na nedostajući barkod</label>
         </div>
         <p class="muted">Pojedinačne cijene uređuješ u kartici <a href="#" data-goto="uredi">Uredi cijene</a>, a za više odjednom koristi CSV izvoz i uvoz.</p>
       </div>
@@ -216,7 +228,7 @@ const WORKFLOW = 'cjenik.yml';
 const PO_STRANICI = 50;
 
 let V = [], izmjene = new Map(), stranica = 0, pStranica = 0;
-let shopId = '', shopUrl = '', zadnjiFile = null, upozorenja = [];
+let shopId = '', shopUrl = '', zadnjiFile = null, upozorenja = [], arhiva = [];
 let gh = { repo: '', token: '' }, ghStanje = { state: null };
 
 const $ = (id) => document.getElementById(id);
@@ -269,7 +281,7 @@ async function ucitajShop() {
   $('shop-ime').textContent = d.shop.name;
   gh.repo = d.shop.ghRepo?.value || ''; gh.token = d.shop.ghToken?.value || '';
   const f = d.files.nodes.filter((x) => x.url && x.url.toUpperCase().includes('WEBSHOP_'));
-  zadnjiFile = f[0] || null;
+  zadnjiFile = f[0] || null; arhiva = f;
   const granica = Date.now() - 31 * 864e5;
   $('k-arhiva').textContent = f.filter((x) => new Date(x.createdAt) >= granica).length;
 }
@@ -285,6 +297,15 @@ function renderCjenik() {
     $('u-csv').value = 'Još nije objavljen'; $('l-csv').setAttribute('aria-disabled', 'true'); $('k-objava').textContent = 'Još nema';
   }
   $('k-stavke').textContent = V.length;
+  $('l-arhiva-javna').href = stranicaUrl;
+  const granica = Date.now() - 31 * 864e5;
+  $('a-tbody').innerHTML = arhiva.map((f, i) => {
+    const ime = decodeURIComponent(f.url.split('/').pop().split('?')[0]);
+    const javno = new Date(f.createdAt) >= granica;
+    return `<tr><td>${hrVrijeme(f.createdAt)}</td><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px">${esc(ime)}</td>
+      <td>${i === 0 ? '<span class="badge b-ok">Aktualni</span>' : javno ? '<span class="badge b-info">U javnoj arhivi</span>' : '<span class="badge b-off">Starije od 31 dan</span>'}</td>
+      <td style="text-align:right"><a class="btn" href="${esc(f.url)}" target="_blank">Preuzmi ↗</a></td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">Još nema objavljenih cjenika.</td></tr>';
 
   const b = $('status-badge');
   const staro = zadnjiFile && Date.now() - new Date(zadnjiFile.createdAt).getTime() > 26 * 3600e3;
@@ -395,7 +416,7 @@ function izracunajUpozorenja() {
     else if (Number(s.cijena) <= 0) p.push(['bad', 'Sidrena cijena je 0']);
     if (s.datum && s.datum > danas) p.push(['bad', 'Datum sidrene cijene je u budućnosti']);
     if (s.datum && s.datum < REF && s.datum !== '2025-05-02') p.push(['warn', 'Datum je prije 10.9.2026.']);
-    if (!v.sku) p.push(['info', 'Nema SKU, koristi se automatska šifra']);
+    if ($('chk-sku').checked && !v.sku) p.push(['info', 'Nema SKU, koristi se automatska šifra']);
     if (barkod && !v.barcode) p.push(['info', 'Nedostaje barkod']);
     if (p.length) lista.push({ v, p });
   }
@@ -430,6 +451,7 @@ function renderSidrene() {
 }
 $('p-prev').onclick = () => { pStranica--; renderSidrene(); };
 $('p-next').onclick = () => { pStranica++; renderSidrene(); };
+$('chk-sku').onchange = () => { try { localStorage.setItem('cjenik_sku', $('chk-sku').checked ? '1' : ''); } catch {} pStranica = 0; renderSidrene(); };
 $('chk-barkod').onchange = () => { try { localStorage.setItem('cjenik_barkod', $('chk-barkod').checked ? '1' : ''); } catch {} pStranica = 0; renderSidrene(); };
 
 // ---------- Uredi ----------
@@ -599,7 +621,7 @@ window.addEventListener('beforeunload', (e) => { if (izmjene.size) { e.preventDe
 function renderSve() { renderCjenik(); renderSidrene(); renderUredi(); }
 
 (async () => {
-  try { $('chk-barkod').checked = localStorage.getItem('cjenik_barkod') === '1'; } catch {}
+  try { $('chk-barkod').checked = localStorage.getItem('cjenik_barkod') === '1'; $('chk-sku').checked = localStorage.getItem('cjenik_sku') === '1'; } catch {}
   try {
     await Promise.all([ucitajVarijante(), ucitajShop()]);
     await ucitajGh();
