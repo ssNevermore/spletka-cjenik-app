@@ -59,11 +59,11 @@
 <body>
 <header>
   <div class="eyebrow">Spletka Handmade</div>
-  <h1 id="h-naslov">Cjenik i sidrene cijene</h1>
+  <h1 id="h-naslov">Cjenik i bazne cijene</h1>
   <p id="h-podnaslov">CSV cjenik (objava pri promjeni cijene) i bazne cijene prema NN 132/2026.</p>
   <nav>
     <button data-tab="cjenik" class="active">Javni cjenik</button>
-    <button data-tab="sidrene">Sidrene cijene</button>
+    <button data-tab="sidrene">Bazne cijene</button>
     <button data-tab="uredi">Uredi cijene</button>
     <button data-tab="postavke">Postavke</button>
   </nav>
@@ -80,7 +80,7 @@
           <div><h2>Javni cjenik</h2><div class="sub" id="shop-ime"></div></div>
           <span id="status-badge" class="badge b-off">Status</span>
         </div>
-        <p class="sub" style="margin:12px 0 0">Javna stranica ima uvijek istu poveznicu. CSV se objavljuje svako jutro kao nova datoteka, a stari cjenici ostaju dostupni 31 dan.</p>
+        <p class="sub" style="margin:12px 0 0">Javna stranica ima uvijek istu poveznicu. Nova CSV datoteka objavljuje se samo kad se cijene promijene (provjera svaka 2 sata). Roba i usluge (radionice) imaju zasebne datoteke, a stari cjenici ostaju dostupni 31 dan.</p>
 
         <div class="box">
           <label>Javna stranica i arhiva (ovaj link stavi u footer)</label>
@@ -131,11 +131,11 @@
     <!-- ===== SIDRENE CIJENE (pregled + upozorenja) ===== -->
     <section data-panel="sidrene" hidden>
       <div class="card">
-        <h2>Sidrene cijene</h2>
+        <h2>Bazne cijene</h2>
         <p class="sub" style="margin:4px 0 0">Pregled popunjenosti i svega što treba dopuniti prije objave.</p>
         <div class="kv">
           <div><span>Referentni datum</span><b>10.09.2026.</b></div>
-          <div><span>Status sidrenih cijena</span><b id="p-popunjeno">–</b>
+          <div><span>Status baznih cijena</span><b id="p-popunjeno">–</b>
             <div class="muted" id="p-detalji"></div></div>
           <div><span>Novi proizvodi (nakon 10.9.)</span><b id="p-nove">–</b></div>
           <div><span>Na sniženju</span><b id="p-akcija">–</b></div>
@@ -167,7 +167,7 @@
     <section data-panel="uredi" hidden>
       <div class="card">
         <div class="row between">
-          <h2>Uredi sidrene cijene</h2>
+          <h2>Uredi bazne cijene</h2>
           <div class="row">
             <button id="b-izvoz">Izvezi CSV</button>
             <label class="btn">Uvezi CSV<input type="file" id="f-uvoz" accept=".csv,text/csv" hidden></label>
@@ -178,14 +178,14 @@
           <input type="search" id="q" placeholder="Traži po nazivu ili šifri" style="flex:1;min-width:200px">
           <select id="filter">
             <option value="sve">Sve varijante</option>
-            <option value="bez">Bez sidrene cijene</option>
-            <option value="razlicite">Sidrena ≠ današnja cijena</option>
+            <option value="bez">Bez bazne cijene</option>
+            <option value="razlicite">Bazna ≠ današnja cijena</option>
             <option value="akcija">Na sniženju</option>
             <option value="nove">Novi proizvodi (datum nakon 10.9.)</option>
           </select>
         </div>
         <table>
-          <thead><tr><th>Proizvod</th><th>Šifra</th><th class="num">Današnja</th><th>Sidrena (€)</th><th>Datum</th><th>Status</th></tr></thead>
+          <thead><tr><th>Proizvod</th><th>Šifra</th><th class="num">Današnja</th><th>Bazna (€)</th><th>Datum</th><th>Status</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
         <div class="row between" style="margin-top:12px">
@@ -258,14 +258,14 @@ async function gql(query, variables = {}) {
 async function ucitajVarijante() {
   const out = []; let after = null;
   do {
-    const d = await gql(`query($after:String){ productVariants(first:250, after:$after, query:"product_status:active AND gift_card:false"){
+    const d = await gql(`query($after:String){ productVariants(first:250, after:$after, query:"(product_status:active OR product_status:unlisted) AND gift_card:false"){
       pageInfo{hasNextPage endCursor}
       nodes{ id legacyResourceId title sku barcode price compareAtPrice availableForSale
-        product{ legacyResourceId title vendor status }
+        product{ legacyResourceId title vendor status handle productType tags createdAt }
         unitPrice{amount} unitPriceMeasurement{referenceValue referenceUnit}
         sidrena: metafield(namespace:"cjenik", key:"sidrena_cijena"){ value }
         datum: metafield(namespace:"cjenik", key:"sidreni_datum"){ value } } } }`, { after });
-    out.push(...d.productVariants.nodes.filter((v) => v.product.status === 'ACTIVE'));
+    out.push(...d.productVariants.nodes.filter((v) => ['ACTIVE', 'UNLISTED'].includes(v.product.status)));
     after = d.productVariants.pageInfo.hasNextPage ? d.productVariants.pageInfo.endCursor : null;
   } while (after);
   V = out;
@@ -368,7 +368,7 @@ $('b-osvjezi').onclick = async () => {
 };
 $('b-pauza').onclick = async () => {
   const pauziraj = ghStanje.state === 'active';
-  if (pauziraj && !confirm('Pauzirati automatsko ažuriranje? Dok je pauzirano, cjenik se neće objavljivati svako jutro.')) return;
+  if (pauziraj && !confirm('Pauzirati automatsko ažuriranje? Dok je pauzirano, novi cjenik se neće objavljivati ni kad se cijene promijene.')) return;
   try {
     await ghApi(`/actions/workflows/${WORKFLOW}/${pauziraj ? 'disable' : 'enable'}`, { method: 'PUT' });
     await ucitajGh(); renderCjenik();
@@ -412,9 +412,9 @@ function izracunajUpozorenja() {
   for (const v of V) {
     const s = { cijena: v.sidrena?.value ?? '', datum: v.datum?.value ?? '' };
     const p = [];
-    if (!s.cijena) p.push(['bad', 'Nedostaje sidrena cijena']);
-    else if (Number(s.cijena) <= 0) p.push(['bad', 'Sidrena cijena je 0']);
-    if (s.datum && s.datum > danas) p.push(['bad', 'Datum sidrene cijene je u budućnosti']);
+    if (!s.cijena) p.push(['bad', 'Nedostaje bazna cijena']);
+    else if (Number(s.cijena) <= 0) p.push(['bad', 'Bazna cijena je 0']);
+    if (s.datum && s.datum > danas) p.push(['bad', 'Datum bazne cijene je u budućnosti']);
     if (s.datum && s.datum < REF && s.datum !== '2025-05-02') p.push(['warn', 'Datum je prije 10.9.2026.']);
     if ($('chk-sku').checked && !v.sku) p.push(['info', 'Nema SKU, koristi se automatska šifra']);
     if (barkod && !v.barcode) p.push(['info', 'Nedostaje barkod']);
@@ -425,7 +425,7 @@ function izracunajUpozorenja() {
 function renderSidrene() {
   izracunajUpozorenja();
   const bez = V.filter((v) => !v.sidrena?.value).length;
-  const ispravak = upozorenja.filter((u) => u.p.some(([t, txt]) => t === 'bad' && txt !== 'Nedostaje sidrena cijena') || u.p.some(([t]) => t === 'warn')).length;
+  const ispravak = upozorenja.filter((u) => u.p.some(([t, txt]) => t === 'bad' && txt !== 'Nedostaje bazna cijena') || u.p.some(([t]) => t === 'warn')).length;
   $('p-popunjeno').textContent = `Popunjeno: ${V.length - bez} / ${V.length}`;
   $('p-detalji').textContent = `Nedostaje: ${bez} · Za ispravak: ${ispravak}`;
   $('p-nove').textContent = V.filter((v) => v.datum?.value && v.datum.value > REF).length;
@@ -433,8 +433,8 @@ function renderSidrene() {
 
   $('p-banner').innerHTML = '';
   if (bez) {
-    $('p-banner').innerHTML = `<div class="banner warn"><div><b>${bez} varijanti nema sidrenu cijenu.</b>
-      <div class="row" style="margin-top:8px"><button id="b-pop-novi">Popuni kao nove (današnja cijena i datum)</button>
+    $('p-banner').innerHTML = `<div class="banner warn"><div><b>${bez} varijanti nema baznu cijenu.</b>
+      <div class="row" style="margin-top:8px"><button id="b-pop-novi">Popuni kao nove (današnja cijena, datum dodavanja proizvoda)</button>
       <button id="b-pop-ref">Popuni s datumom 10.9.2026.</button></div></div></div>`;
     $('b-pop-novi').onclick = () => popuniPrazne(true); $('b-pop-ref').onclick = () => popuniPrazne(false);
   } else if (!upozorenja.length) $('p-banner').innerHTML = '<div class="banner ok">✓ Sve je popunjeno, nema upozorenja.</div>';
@@ -531,8 +531,8 @@ $('b-spremi').onclick = async () => {
 };
 async function popuniPrazne(kaoNove) {
   const danas = danasISO(); const prazne = V.filter((v) => !v.sidrena?.value);
-  if (!confirm(`Upisati sidrenu cijenu za ${prazne.length} varijanti (trenutna redovna cijena, datum ${kaoNove ? hrDatum(danas) : '10.9.2026.'})?`)) return;
-  const lista = prazne.map((v) => [v.id, kaoNove ? { cijena: Number(redovna(v)).toFixed(2), datum: danas } : { cijena: Number(redovna(v)).toFixed(2) }]);
+  if (!confirm(`Upisati baznu cijenu za ${prazne.length} varijanti (trenutna redovna cijena, datum ${kaoNove ? hrDatum(danas) : '10.9.2026.'})?`)) return;
+  const lista = prazne.map((v) => [v.id, kaoNove ? { cijena: Number(redovna(v)).toFixed(2), datum: (v.product.createdAt || danas).slice(0, 10) > REF ? (v.product.createdAt || danas).slice(0, 10) : danas } : { cijena: Number(redovna(v)).toFixed(2) }]);
   try { const n = await spremi(lista); toast(`Popunjeno (${n})`); } catch (e) { toast('Greška: ' + e.message, true); }
   renderSve();
 }
@@ -545,20 +545,24 @@ function preuzmi(ime, sadrzaj) {
   a.download = ime; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 $('b-izvoz').onclick = () => {
-  const zag = ['ID varijante', 'Naziv', 'Šifra', 'Trenutna redovna cijena (EUR)', 'Sidrena cijena (EUR)', 'Datum sidrene cijene (DD.MM.GGGG.)'];
+  const zag = ['ID varijante', 'Naziv', 'Šifra', 'Trenutna redovna cijena (EUR)', 'Bazna cijena (EUR)', 'Datum bazne cijene (DD.MM.GGGG.)'];
   const r = V.map((v) => { const s = vrijednost(v); return [v.legacyResourceId, naziv(v), sifra(v), euro(redovna(v)), euro(s.cijena), hrDatum(s.datum)].map(polje).join(';'); });
-  preuzmi('sidrene-cijene.csv', [zag.join(';'), ...r].join('\r\n') + '\r\n');
+  preuzmi('bazne-cijene.csv', [zag.join(';'), ...r].join('\r\n') + '\r\n');
 };
+const USLUGE = /workshop|radionic/i;
+const jeUsluga = (v) => USLUGE.test([v.product.productType, v.product.handle, (v.product.tags || []).join(' ')].join(' '));
 $('b-testcsv').onclick = () => {
-  const zag = ['Naziv robe', 'Šifra', 'Marka', 'Jedinica mjere', 'Cijena za jedinicu mjere (EUR)', 'MPC (EUR)', 'Posebni oblik prodaje - naziv', 'Posebni oblik prodaje - MPC (EUR)', 'Sidrena cijena (EUR)', 'Datum sidrene cijene', 'Barkod', 'Dostupno'];
-  const r = V.map((v) => {
+  // isti stupci kao u objavljenom cjeniku robe (Pravilnik o načinu objave cjenika proizvoda, NN 132/2026)
+  const zag = ['Naziv robe', 'Šifra', 'Marka', 'Neto količina', 'Jedinica mjere', 'Maloprodajna cijena (EUR)',
+    'Posebni oblik prodaje (DA/NE)', 'Cijena za jedinicu mjere (EUR)', 'Barkod', 'EAN barkod', 'Bazna cijena (EUR)'];
+  const r = V.filter((v) => !jeUsluga(v)).map((v) => {
     const akc = Number(v.compareAtPrice) > Number(v.price); const s = vrijednost(v);
     const jm = v.unitPriceMeasurement?.referenceUnit ? `${v.unitPriceMeasurement.referenceValue === 1 ? '' : v.unitPriceMeasurement.referenceValue + ' '}${v.unitPriceMeasurement.referenceUnit.toLowerCase()}` : 'kom';
-    return [naziv(v), sifra(v), !v.product.vendor || v.product.vendor === 'My Store' ? MARKA : v.product.vendor, jm,
-      v.unitPrice ? euro(v.unitPrice.amount) : euro(v.price), euro(redovna(v)), akc ? 'Sniženje' : '', akc ? euro(v.price) : '',
-      euro(s.cijena), s.cijena ? hrDatum(s.datum || REF) : '', v.barcode || '', v.availableForSale ? 'DA' : 'NE'].map(polje).join(';');
+    const ean = /^\d{8}$|^\d{13}$/.test(v.barcode || '') ? v.barcode : '';
+    return [naziv(v), sifra(v), !v.product.vendor || v.product.vendor === 'My Store' ? MARKA : v.product.vendor, '', jm,
+      euro(v.price), akc ? 'DA' : 'NE', v.unitPrice ? euro(v.unitPrice.amount) : '', v.barcode || '', ean, euro(s.cijena)].map(polje).join(';');
   });
-  preuzmi('TEST_cjenik.csv', [zag.join(';'), ...r].join('\r\n') + '\r\n');
+  preuzmi('TEST_cjenik_roba.csv', [zag.join(';'), ...r].join('\r\n') + '\r\n');
 };
 function parseCSV(t) {
   t = t.replace(/^﻿/, ''); const R = []; let red = [], p = '', q = false;
@@ -600,9 +604,9 @@ document.addEventListener('click', async (e) => {
   if (g) { e.preventDefault(); prikazi(g.dataset.goto); }
 });
 const naslovi = {
-  cjenik: ['Cjenik i sidrene cijene', 'CSV cjenik (objava pri promjeni cijene) i bazne cijene prema NN 132/2026.'],
-  sidrene: ['Što treba dopuniti', 'Provjeri sidrene cijene i otvori proizvode izravno u Shopifyju.'],
-  uredi: ['Uredi sidrene cijene', 'Mijenjaj cijene i datume pojedinačno ili preko CSV-a.'],
+  cjenik: ['Cjenik i bazne cijene', 'CSV cjenik (objava pri promjeni cijene) i bazne cijene prema NN 132/2026.'],
+  sidrene: ['Što treba dopuniti', 'Provjeri bazne cijene i otvori proizvode izravno u Shopifyju.'],
+  uredi: ['Uredi bazne cijene', 'Mijenjaj cijene i datume pojedinačno ili preko CSV-a.'],
   postavke: ['Postavke', 'Povezivanje s GitHubom za ručnu objavu i pauziranje.'],
 };
 function prikazi(tab) {
