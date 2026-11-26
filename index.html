@@ -60,7 +60,7 @@
 <header>
   <div class="eyebrow">Spletka Handmade</div>
   <h1 id="h-naslov">Cjenik i sidrene cijene</h1>
-  <p id="h-podnaslov">Dnevni CSV cjenik i dodatne cijene prema NN 101/2026.</p>
+  <p id="h-podnaslov">CSV cjenik (objava pri promjeni cijene) i bazne cijene prema NN 132/2026.</p>
   <nav>
     <button data-tab="cjenik" class="active">Javni cjenik</button>
     <button data-tab="sidrene">Sidrene cijene</button>
@@ -199,7 +199,7 @@
     <section data-panel="postavke" hidden>
       <div class="card">
         <h2>Povezivanje s GitHubom</h2>
-        <p class="sub">Potrebno samo za gumbe <b>Osvježi sada</b> i <b>Pauziraj</b>. Dnevna objava radi i bez ovoga.</p>
+        <p class="sub">Potrebno samo za gumbe <b>Osvježi sada</b> i <b>Pauziraj</b>. Automatska objava (svaka 2 sata, samo kad se cijene promijene) radi i bez ovoga.</p>
         <div class="box">
           <label>Repozitorij</label>
           <input type="text" id="s-repo" placeholder="ssNevermore/spletka-cjenik" style="width:100%">
@@ -600,7 +600,7 @@ document.addEventListener('click', async (e) => {
   if (g) { e.preventDefault(); prikazi(g.dataset.goto); }
 });
 const naslovi = {
-  cjenik: ['Cjenik i sidrene cijene', 'Dnevni CSV cjenik i dodatne cijene prema NN 101/2026.'],
+  cjenik: ['Cjenik i sidrene cijene', 'CSV cjenik (objava pri promjeni cijene) i bazne cijene prema NN 132/2026.'],
   sidrene: ['Što treba dopuniti', 'Provjeri sidrene cijene i otvori proizvode izravno u Shopifyju.'],
   uredi: ['Uredi sidrene cijene', 'Mijenjaj cijene i datume pojedinačno ili preko CSV-a.'],
   postavke: ['Postavke', 'Povezivanje s GitHubom za ručnu objavu i pauziranje.'],
